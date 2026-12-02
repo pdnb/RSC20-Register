@@ -29,6 +29,10 @@ class Participant extends Model
         'M-3XL' => 'เสื้อโปโลชาย 3XL',
         'M-4XL' => 'เสื้อโปโลชาย 4XL',
         'M-5XL' => 'เสื้อโปโลชาย 5XL',
+        'M-6XL' => 'เสื้อโปโลชาย 6XL',
+        'M-7XL' => 'เสื้อโปโลชาย 7XL',
+        'M-8XL' => 'เสื้อโปโลชาย 8XL',
+        'M-9XL' => 'เสื้อโปโลชาย 9XL',
         'F-SS' => 'เสื้อโปโลหญิง SS',
         'F-S' => 'เสื้อโปโลหญิง S',
         'F-M' => 'เสื้อโปโลหญิง M',
@@ -36,6 +40,8 @@ class Participant extends Model
         'F-XL' => 'เสื้อโปโลหญิง XL',
         'F-2XL' => 'เสื้อโปโลหญิง 2XL',
         'F-3XL' => 'เสื้อโปโลหญิง 3XL',
+        'F-4XL' => 'เสื้อโปโลหญิง 4XL',
+        'F-5XL' => 'เสื้อโปโลหญิง 5XL',
     ];
 
     /** Section 2 position → participant type code */
