@@ -199,6 +199,23 @@ class ReportsTest extends TestCase
         $this->assertSame(4, preg_match_all('/\/Type\s*\/Page(?!s)/', $response->getContent()));
     }
 
+    public function test_badge_pdf_memory_does_not_grow_by_a_background_per_card(): void
+    {
+        $group = $this->group();
+        for ($i = 0; $i < 30; $i++) {
+            $this->participant($group, attrs: ['attendance' => Attendance::Conference]);
+        }
+        $admin = $this->admin();
+
+        gc_collect_cycles();
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        $this->actingAs($admin)->get(route('admin.exports.download', 'badge_pdf'))->assertOk();
+
+        $this->assertLessThan(50 * 1024 * 1024, memory_get_peak_usage() - $before);
+    }
+
     public function test_badge_prints_staff_position_as_officer_without_changing_the_record(): void
     {
         $group = $this->group();

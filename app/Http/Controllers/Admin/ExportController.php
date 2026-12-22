@@ -249,8 +249,9 @@ class ExportController extends Controller
         $photoWidth = 600;
         $photoHeight = (int) round($photoWidth * $box['height'] / max($box['width'], 1));
 
+        // File paths, not data URIs: the view repeats the background on every card.
         $backgrounds = collect(array_keys(BadgeBackgrounds::FILES))
-            ->mapWithKeys(fn (string $kind) => [$kind => BadgeBackgrounds::dataUri($kind)]);
+            ->mapWithKeys(fn (string $kind) => [$kind => BadgeBackgrounds::path($kind)]);
 
         $badges = $this->participants()->flatMap(function (Participant $participant) use ($disk, $photoWidth, $photoHeight) {
             $photo = $participant->badge_photo_path && $disk->exists($participant->badge_photo_path)

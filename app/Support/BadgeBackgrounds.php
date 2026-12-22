@@ -15,9 +15,4 @@ final class BadgeBackgrounds
     {
         return resource_path('images/badges/'.self::FILES[$kind]);
     }
-
-    public static function dataUri(string $kind): string
-    {
-        return 'data:image/jpeg;base64,'.base64_encode((string) file_get_contents(self::path($kind)));
-    }
 }
