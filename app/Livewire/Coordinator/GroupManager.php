@@ -224,7 +224,7 @@ class GroupManager extends Component
                 ? ['required', Rule::in(array_keys(Participant::MEMBER_POSITIONS))]
                 : ['required', 'string', 'max:150'],
             'form.attendance' => $member
-                ? ['required', Rule::enum(Attendance::class), $this->boardGameLimitRule()]
+                ? ['required', Rule::enum(Attendance::class), $this->openAttendanceRule(), $this->boardGameLimitRule()]
                 : ['nullable'],
             'form.title' => ['required', Rule::in([...Participant::TITLES, 'อื่นๆ'])],
             'form.title_other' => ['required_if:form.title,อื่นๆ', 'nullable', 'string', 'max:50'],
@@ -258,6 +258,28 @@ class GroupManager extends Component
         }
 
         return Attendance::tryFrom((string) ($this->form['attendance'] ?? '')) ?? Attendance::Conference;
+    }
+
+    /** A closed option stays available only to the participant who is already registered with it. */
+    public function isAttendanceClosed(Attendance $attendance): bool
+    {
+        if ($attendance->isOpenForRegistration()) {
+            return false;
+        }
+
+        return ! $this->editingId || ! $this->group->participants()
+            ->whereKey($this->editingId)
+            ->where('attendance', $attendance)
+            ->exists();
+    }
+
+    protected function openAttendanceRule(): \Closure
+    {
+        return function ($attr, $value, $fail) {
+            if ($this->isAttendanceClosed($this->formAttendance())) {
+                $fail('ปิดรับลงทะเบียนรูปแบบ "'.$this->formAttendance()->label().'" แล้ว');
+            }
+        };
     }
 
     /** Each university fields at most 1 staff member and 6 students in the board game competition. */
