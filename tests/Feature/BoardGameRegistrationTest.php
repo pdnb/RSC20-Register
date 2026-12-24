@@ -65,22 +65,30 @@ class BoardGameRegistrationTest extends TestCase
         $this->assertSame('0.00', $entrant->fee_amount);
     }
 
-    public function test_conference_and_board_game_still_needs_food_and_shirt_and_pays_the_fee(): void
+    public function test_conference_and_board_game_is_closed_to_new_choices(): void
     {
         $this->memberForm('นักศึกษา', Attendance::ConferenceAndBoardGame)
             ->call('save')
-            ->assertHasErrors(['form.shirt_size', 'form.use_group_receipt']);
+            ->assertHasErrors('form.attendance');
 
-        $this->memberForm('นักศึกษา', Attendance::ConferenceAndBoardGame)
-            ->set('form.shirt_size', 'F-S')
-            ->set('form.use_group_receipt', false)
-            ->set('form.receipt_name', 'องค์การนักศึกษา')
-            ->set('form.receipt_tax_id', $this->nextNationalId())
-            ->set('form.receipt_address', 'สุราษฎร์ธานี')
+        $this->assertSame(0, Participant::query()->count());
+    }
+
+    public function test_a_member_already_registered_for_both_can_still_be_edited(): void
+    {
+        $student = $this->participant($this->group(), ParticipantType::STUDENT, [
+            'attendance' => Attendance::ConferenceAndBoardGame, 'badge_photo_path' => 'badges/x.jpg',
+        ]);
+
+        Livewire::actingAs($this->coordinator())->test(GroupManager::class)
+            ->call('edit', $student->id)
+            ->set('form.full_name', 'ชื่อ ใหม่')
+            ->set('pdpa', true)
             ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame('1500.00', Participant::query()->firstOrFail()->fee_amount);
+        $this->assertSame(Attendance::ConferenceAndBoardGame, $student->refresh()->attendance);
+        $this->assertSame('1500.00', $student->fee_amount);
     }
 
     public function test_board_game_team_is_limited_to_one_staff_and_six_students_per_university(): void
@@ -170,13 +178,15 @@ class BoardGameRegistrationTest extends TestCase
             ->assertHasErrors('form.attendance');
         $this->assertSame(Attendance::Conference, $student->refresh()->attendance);
 
+        $student->update(['attendance' => Attendance::ConferenceAndBoardGame]);
+
         Livewire::actingAs($this->coordinator())->test(GroupManager::class)
             ->call('edit', $student->id)
-            ->set('form.attendance', Attendance::ConferenceAndBoardGame->value)
+            ->set('form.attendance', Attendance::Conference->value)
             ->set('pdpa', true)
             ->call('save')
             ->assertHasNoErrors();
-        $this->assertSame(Attendance::ConferenceAndBoardGame, $student->refresh()->attendance);
+        $this->assertSame(Attendance::Conference, $student->refresh()->attendance);
     }
 
     /** A filled-in member form, short of food, shirt and receipt details. */

@@ -249,12 +249,13 @@
                                 <x-wirekit::field.set legend="รูปแบบการลงทะเบียน" name="form.attendance" as-field required>
                                     <x-wirekit::grid cols="1 sm:3" gap="sm">
                                         @foreach (\App\Enums\Attendance::cases() as $attendance)
-                                            @php($attendanceClosed = $attendance->includesBoardGame() && $teamFull && $chosenAttendance !== $attendance)
+                                            @php($optionClosed = $this->isAttendanceClosed($attendance))
+                                            @php($attendanceFull = $attendance->includesBoardGame() && $teamFull && $chosenAttendance !== $attendance)
                                             <x-wirekit::radio variant="card" wire:model.live="form.attendance" name="form.attendance"
                                                 wire:key="attendance-{{ $attendance->value }}"
                                                 :value="$attendance->value" :label="$attendance->label()"
-                                                :hint="$attendanceClosed ? 'ทีมบอร์ดเกมของมหาวิทยาลัยครบแล้ว' : $attendance->description()"
-                                                :disabled="$attendanceClosed" />
+                                                :hint="$optionClosed ? 'ปิดรับลงทะเบียน' : ($attendanceFull ? 'ทีมบอร์ดเกมของมหาวิทยาลัยครบแล้ว' : $attendance->description())"
+                                                :disabled="$optionClosed || $attendanceFull" />
                                         @endforeach
                                     </x-wirekit::grid>
                                 </x-wirekit::field.set>

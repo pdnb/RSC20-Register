@@ -38,6 +38,12 @@ enum Attendance: string
         };
     }
 
+    /** A closed option takes no new choices; those already registered with it keep it. */
+    public function isOpenForRegistration(): bool
+    {
+        return $this !== self::ConferenceAndBoardGame;
+    }
+
     /** Attending the conference brings the registration fee and a shirt. Everyone gets food. */
     public function includesConference(): bool
     {
